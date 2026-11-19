@@ -1,0 +1,22 @@
+_id,item_name,date,category,amount,created_at,comments
+6aef5f16c072cb376ea5a94e,Lunch,2026-11-07,Food,160,2026-11-07T17:25:42.458Z,
+6aef5f35c072cb376ea5a94f,Dinner,2026-11-07,Food,176,2026-11-07T17:26:13.764Z,
+6aefe613b851a802f30ba15e,Cloths,2026-11-07,Laundry,1557,2026-11-08T03:01:39.497Z,
+6aefe65db851a802f30ba15f,Dinner,2026-11-08,Food,180,2026-11-08T03:02:53.073Z,Chicken 65
+6aefe78eb851a802f30ba160,Others,2026-11-07,Knowledge,2000,2026-11-08T03:07:58.425Z,Chatgpt subscription
+6aefe7adb851a802f30ba161,snacks,2026-11-07,Food,50,2026-11-08T03:08:29.512Z,Diet coke
+6aefe834b851a802f30ba162,Others,2026-11-03,Shopping,1100,2026-11-08T03:10:44.313Z,Lakshmi shopping (credit)
+6aefea8795c2a11e7383aaff,Others,2026-11-03,Loan,19402,2026-11-08T03:20:39.111Z,Idfc loan
+6aefeb2f95c2a11e7383ab00,Lunch,2026-11-06,Food,1300,2026-11-08T03:23:27.835Z,Exotikka shiva asked for treat in anatapur\nWent for raghava marriage
+6aefeb7295c2a11e7383ab01,Others,2026-11-05,Loan,22043,2026-11-08T03:24:34.347Z,Axis bank loan
+6aeff1593524b418bc9ffcae,Lunch,2026-11-03,Food,364,2026-11-08T03:49:45.367Z,Lunch building number 20 Mindspace chicken majestic biryani and one Diet Coke
+6aeff41b82e82fd5922f3b43,Others,2026-11-02,Fuel,273,2026-11-08T04:01:31.653Z,Petrol to my byke
+6aeff4dc82e82fd5922f3b44,Breakfast,2026-11-02,Food,70,2026-11-08T04:04:44.785Z,Na
+6af0096cf5e4ed94734a8bb8,Others,2026-11-08,Saloon,250,2026-11-08T05:32:28.176Z,Skin and beuty
+6af04bd837a4d6148382d3b5,Others,2026-11-08,Entertainment,173.60,2026-11-08T10:15:52.074Z,Movie
+6af04c2037a4d6148382d3b6,Lunch,2026-11-08,Food,241,2026-11-08T10:17:04.956Z,Punjabi pharata house
+6af08b317c7ccedc36e79b0b,Others,2026-11-08,Grocery,322,2026-11-08T14:46:09.328Z,Amazon
+6af0b1ce16581d828b10ad5e,snacks,2026-11-08,Food,110,2026-11-08T17:30:54.048Z,Cinema hall snacks
+6af0b2bf16581d828b10ad5f,Others,2026-11-03,Entertainment,200,2026-11-08T17:34:55.063Z,Exhibition with Lakshmi
+6af0b30516581d828b10ad60,Others,2026-11-08,Entertainment,195,2026-11-08T17:36:05.980Z,YouTube subscription
+6af0b39316581d828b10ad61,Dinner,2026-11-08,Food,179,2026-11-08T17:38:27.203Z,Chicken 65 briyani

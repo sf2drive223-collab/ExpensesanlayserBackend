@@ -4,14 +4,15 @@ import logging
 import os
 from pathlib import Path
 from typing import Annotated
+from bson import ObjectId
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from pydantic import ValidationError
-from state import ExpenseFilters, ExpenseInput
-from tools import list_expenses, save_expense
+from state import ExpenseFilters, ExpenseInput, ExpenseUpdate
+from tools import list_expenses, save_expense, update_expense
 
 # Keep the single .env in the frontend folder, as requested. Only Python
 # reads its MongoDB credentials; the app calls this API.
@@ -43,7 +44,7 @@ app = FastAPI(title="Expense Analyser API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:8081,http://localhost:8082").split(",") if origin.strip()],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Content-Type"],
 )
 
@@ -82,3 +83,16 @@ def get_expenses(
     except PyMongoError:
         logger.error("MongoDB expense read failed.")
         raise HTTPException(status_code=503, detail="Could not load expenses. Please try again.") from None
+
+
+@app.patch("/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
+def edit_expense(expense_id: str, expense: ExpenseUpdate, request: Request) -> None:
+    if not ObjectId.is_valid(expense_id):
+        raise HTTPException(status_code=422, detail="Invalid expense ID.")
+    try:
+        found = update_expense(request.app.state.expenses, ObjectId(expense_id), expense)
+    except PyMongoError:
+        logger.error("MongoDB expense update failed.")
+        raise HTTPException(status_code=503, detail="Could not confirm the expense was updated.") from None
+    if not found:
+        raise HTTPException(status_code=404, detail="Expense not found.")

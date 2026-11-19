@@ -2,7 +2,10 @@
 from datetime import date as CalendarDate
 from decimal import Decimal
 from typing import Annotated
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+ExpenseAmount = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2, allow_inf_nan=False)]
 
 
 class ExpenseInput(BaseModel):
@@ -11,10 +14,19 @@ class ExpenseInput(BaseModel):
     date: CalendarDate
     category: str = Field(min_length=1, max_length=80)
     comments: str = ""
-    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2, allow_inf_nan=False)
+    amount: ExpenseAmount
 
 
-FilterAmount = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2, allow_inf_nan=False)]
+class ExpenseUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    date: CalendarDate | None = None
+    amount: ExpenseAmount | None = None
+
+    @model_validator(mode="after")
+    def validate_changes(self):
+        if not self.model_fields_set or any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Provide a date or amount to update. Null values are not allowed.")
+        return self
 
 
 class ExpenseFilters(BaseModel):
@@ -23,4 +35,4 @@ class ExpenseFilters(BaseModel):
     date: list[CalendarDate] = Field(default_factory=list, max_length=100)
     category: list[str] = Field(default_factory=list, max_length=100)
     comments: list[str] = Field(default_factory=list, max_length=100)
-    amount: list[FilterAmount] = Field(default_factory=list, max_length=100)
+    amount: list[ExpenseAmount] = Field(default_factory=list, max_length=100)

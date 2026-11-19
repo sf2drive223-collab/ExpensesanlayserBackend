@@ -1,13 +1,19 @@
 """Core expense persistence logic."""
 from datetime import datetime, timezone
+from decimal import Decimal
+from bson import ObjectId
 from bson.decimal128 import Decimal128
-from state import ExpenseFilters, ExpenseInput
+from state import ExpenseFilters, ExpenseInput, ExpenseUpdate
+
+
+def _numeric_amount(value: Decimal128 | Decimal | int | float) -> Decimal | int | float:
+    return value.to_decimal() if isinstance(value, Decimal128) else value
 
 
 def list_expenses(collection, limit: int = 50, offset: int = 0,
                   year: int | None = None, month: int | None = None,
                   column_filters: ExpenseFilters | None = None) -> dict:
-    query = {}
+    period_query = {}
     if month is not None and year is None:
         raise ValueError("Select a year with the month.")
     if year is not None:
@@ -16,16 +22,19 @@ def list_expenses(collection, limit: int = 50, offset: int = 0,
         start = f"{year:04d}-{month or 1:02d}-01"
         end_year = year + (month is None or month == 12)
         end_month = 1 if month is None or month == 12 else month + 1
-        query = {"date": {"$gte": start, "$lt": f"{end_year:04d}-{end_month:02d}-01"}}
+        period_query = {"date": {"$gte": start, "$lt": f"{end_year:04d}-{end_month:02d}-01"}}
 
-    period_query = {key: dict(value) for key, value in query.items()}
+    query = period_query.copy()
     filters = column_filters or ExpenseFilters()
     for field in ("item_name", "category", "comments"):
         values = getattr(filters, field)
         if values:
             query[field] = {"$in": values + ([None] if field == "comments" and "" in values else [])}
     if filters.date:
-        query.setdefault("date", {})["$in"] = [value.isoformat() for value in filters.date]
+        query["date"] = {
+            **period_query.get("date", {}),
+            "$in": [value.isoformat() for value in filters.date],
+        }
     if filters.amount:
         query["amount"] = {"$in": [Decimal128(value) for value in filters.amount]}
 
@@ -59,34 +68,30 @@ def list_expenses(collection, limit: int = 50, offset: int = 0,
         ],
     }}])), {"items": [], "summary": [], "years": []})
     documents = result["items"]
-    items = []
-    for document in documents[:limit]:
-        amount = document["amount"]
-        if isinstance(amount, Decimal128):
-            amount = amount.to_decimal()
-        items.append({
+    items = [
+        {
             "id": str(document["_id"]),
             "item_name": document["item_name"],
             "date": document["date"],
             "category": document["category"],
             "comments": document.get("comments", ""),
-            "amount": format(amount, ".2f"),
-        })
+            "amount": format(_numeric_amount(document["amount"]), ".2f"),
+        }
+        for document in documents[:limit]
+    ]
     summary = result["summary"][0] if result["summary"] else {"total": 0, "count": 0}
-    total = summary["total"]
-    if isinstance(total, Decimal128):
-        total = total.to_decimal()
     options = result.get("options", [])
     raw_options = options[0] if options else {}
     filter_options = {
         field: sorted(raw_options.get(field, []), key=str.casefold)
         for field in ("item_name", "date", "category", "comments")
     }
-    amounts = [value.to_decimal() if isinstance(value, Decimal128) else value for value in raw_options.get("amount", [])]
-    filter_options["amount"] = [format(value, ".2f") for value in sorted(set(amounts))]
+    amounts = {_numeric_amount(value) for value in raw_options.get("amount", [])}
+    filter_options["amount"] = [format(value, ".2f") for value in sorted(amounts)]
     return {
         "items": items, "has_more": len(documents) > limit,
-        "total_amount": format(total, ".2f"), "total_count": summary["count"],
+        "total_amount": format(_numeric_amount(summary["total"]), ".2f"),
+        "total_count": summary["count"],
         "available_years": [int(entry["_id"]) for entry in result["years"]],
         "filter_options": filter_options,
     }
@@ -103,3 +108,13 @@ def save_expense(collection, expense: ExpenseInput) -> dict:
     }
     result = collection.insert_one(document)
     return {"id": str(result.inserted_id), "message": "Expense saved successfully."}
+
+
+def update_expense(collection, expense_id: ObjectId, expense: ExpenseUpdate) -> bool:
+    changes = {}
+    if expense.date is not None:
+        changes["date"] = expense.date.isoformat()
+    if expense.amount is not None:
+        changes["amount"] = Decimal128(expense.amount)
+    result = collection.update_one({"_id": expense_id}, {"$set": changes})
+    return result.matched_count > 0

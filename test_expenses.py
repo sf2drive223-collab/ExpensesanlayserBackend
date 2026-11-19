@@ -9,8 +9,8 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from pymongo.errors import AutoReconnect
 
-from main import add_expense, get_expenses
-from state import ExpenseFilters, ExpenseInput
+from main import add_expense, edit_expense, get_expenses
+from state import ExpenseFilters, ExpenseInput, ExpenseUpdate
 from tools import list_expenses
 
 
@@ -57,6 +57,46 @@ class ExpenseTests(unittest.TestCase):
         request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(expenses=collection)))
         with self.assertRaises(HTTPException) as error:
             add_expense(ExpenseInput(**self.payload()), request)
+        self.assertEqual(error.exception.status_code, 503)
+        self.assertNotIn("private", error.exception.detail)
+
+    def test_edit_updates_only_supplied_fields_and_accepts_unchanged_values(self):
+        expense_id = ObjectId()
+        for payload, fields in [
+            ({"date": "2024-02-29"}, {"date": "2024-02-29"}),
+            ({"amount": "15.40"}, {"amount": Decimal128("15.40")}),
+            ({"date": "2026-12-01", "amount": "0.10"}, {"date": "2026-12-01", "amount": Decimal128("0.10")}),
+        ]:
+            with self.subTest(payload=payload):
+                collection = Mock()
+                collection.update_one.return_value = SimpleNamespace(matched_count=1, modified_count=0)
+                request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(expenses=collection)))
+                self.assertIsNone(edit_expense(str(expense_id), ExpenseUpdate(**payload), request))
+                collection.update_one.assert_called_once_with({"_id": expense_id}, {"$set": fields})
+
+    def test_edit_rejects_invalid_updates(self):
+        for payload in [{}, {"date": None}, {"date": "2026-02-29"}, {"amount": "0"}, {"amount": "1.234"}, {"amount": "Infinity"}, {"amount": "1", "comments": "unsupported"}]:
+            with self.subTest(payload=payload), self.assertRaises(ValidationError):
+                ExpenseUpdate(**payload)
+
+    def test_edit_handles_invalid_ids_missing_rows_and_database_failure(self):
+        collection = Mock()
+        collection.update_one.return_value.matched_count = 0
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(expenses=collection)))
+        changes = ExpenseUpdate(amount="10.00")
+        with self.assertRaises(HTTPException) as error:
+            edit_expense("invalid", changes, request)
+        self.assertEqual(error.exception.status_code, 422)
+        collection.update_one.assert_not_called()
+
+        expense_id = str(ObjectId())
+        with self.assertRaises(HTTPException) as error:
+            edit_expense(expense_id, changes, request)
+        self.assertEqual(error.exception.status_code, 404)
+
+        collection.update_one.side_effect = AutoReconnect("private connection details")
+        with self.assertRaises(HTTPException) as error:
+            edit_expense(expense_id, changes, request)
         self.assertEqual(error.exception.status_code, 503)
         self.assertNotIn("private", error.exception.detail)
 
