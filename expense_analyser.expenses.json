@@ -1,0 +1,1318 @@
+[{
+  "_id": {
+    "$oid": "6aef5f16c072cb376ea5a94e"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-07",
+  "category": "Food",
+  "amount": {
+    "$numberDecimal": "160"
+  },
+  "created_at": {
+    "$date": "2026-11-07T17:25:42.458Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aef5f35c072cb376ea5a94f"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-07",
+  "category": "Food",
+  "amount": {
+    "$numberDecimal": "176"
+  },
+  "created_at": {
+    "$date": "2026-11-07T17:26:13.764Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefe613b851a802f30ba15e"
+  },
+  "item_name": "Cloths",
+  "date": "2026-11-07",
+  "category": "Laundry",
+  "comments": "",
+  "amount": {
+    "$numberDecimal": "1557"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:01:39.497Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefe65db851a802f30ba15f"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-08",
+  "category": "Food",
+  "comments": "Chicken 65",
+  "amount": {
+    "$numberDecimal": "180"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:02:53.073Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefe78eb851a802f30ba160"
+  },
+  "item_name": "Others",
+  "date": "2026-11-07",
+  "category": "Knowledge",
+  "comments": "Chatgpt subscription",
+  "amount": {
+    "$numberDecimal": "2000"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:07:58.425Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefe7adb851a802f30ba161"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-07",
+  "category": "Food",
+  "comments": "Diet coke",
+  "amount": {
+    "$numberDecimal": "50"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:08:29.512Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefe834b851a802f30ba162"
+  },
+  "item_name": "Others",
+  "date": "2026-11-03",
+  "category": "Shopping",
+  "comments": "Lakshmi shopping (credit)",
+  "amount": {
+    "$numberDecimal": "1100"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:10:44.313Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefea8795c2a11e7383aaff"
+  },
+  "item_name": "Others",
+  "date": "2026-11-03",
+  "category": "Loan",
+  "comments": "Idfc loan",
+  "amount": {
+    "$numberDecimal": "19402"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:20:39.111Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefeb2f95c2a11e7383ab00"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-06",
+  "category": "Food",
+  "comments": "Exotikka shiva asked for treat in anatapur\nWent for raghava marriage",
+  "amount": {
+    "$numberDecimal": "1300"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:23:27.835Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aefeb7295c2a11e7383ab01"
+  },
+  "item_name": "Others",
+  "date": "2026-11-05",
+  "category": "Loan",
+  "comments": "Axis bank loan",
+  "amount": {
+    "$numberDecimal": "22043"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:24:34.347Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aeff1593524b418bc9ffcae"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-03",
+  "category": "Food",
+  "comments": "Lunch building number 20 Mindspace chicken majestic biryani and one Diet Coke",
+  "amount": {
+    "$numberDecimal": "364"
+  },
+  "created_at": {
+    "$date": "2026-11-08T03:49:45.367Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aeff41b82e82fd5922f3b43"
+  },
+  "item_name": "Others",
+  "date": "2026-11-02",
+  "category": "Fuel",
+  "comments": "Petrol to my byke",
+  "amount": {
+    "$numberDecimal": "273"
+  },
+  "created_at": {
+    "$date": "2026-11-08T04:01:31.653Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6aeff4dc82e82fd5922f3b44"
+  },
+  "item_name": "Breakfast",
+  "date": "2026-11-02",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "70"
+  },
+  "created_at": {
+    "$date": "2026-11-08T04:04:44.785Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0096cf5e4ed94734a8bb8"
+  },
+  "item_name": "Others",
+  "date": "2026-11-08",
+  "category": "Saloon",
+  "comments": "Skin and beuty",
+  "amount": {
+    "$numberDecimal": "250"
+  },
+  "created_at": {
+    "$date": "2026-11-08T05:32:28.176Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af04bd837a4d6148382d3b5"
+  },
+  "item_name": "Others",
+  "date": "2026-11-08",
+  "category": "Entertainment",
+  "comments": "Movie",
+  "amount": {
+    "$numberDecimal": "173.60"
+  },
+  "created_at": {
+    "$date": "2026-11-08T10:15:52.074Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af04c2037a4d6148382d3b6"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-08",
+  "category": "Food",
+  "comments": "Punjabi pharata house",
+  "amount": {
+    "$numberDecimal": "241"
+  },
+  "created_at": {
+    "$date": "2026-11-08T10:17:04.956Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af08b317c7ccedc36e79b0b"
+  },
+  "item_name": "Others",
+  "date": "2026-11-08",
+  "category": "Grocery",
+  "comments": "Amazon",
+  "amount": {
+    "$numberDecimal": "322"
+  },
+  "created_at": {
+    "$date": "2026-11-08T14:46:09.328Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0b1ce16581d828b10ad5e"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-08",
+  "category": "Food",
+  "comments": "Cinema hall snacks",
+  "amount": {
+    "$numberDecimal": "110"
+  },
+  "created_at": {
+    "$date": "2026-11-08T17:30:54.048Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0b2bf16581d828b10ad5f"
+  },
+  "item_name": "Others",
+  "date": "2026-11-03",
+  "category": "Entertainment",
+  "comments": "Exhibition with Lakshmi",
+  "amount": {
+    "$numberDecimal": "200"
+  },
+  "created_at": {
+    "$date": "2026-11-08T17:34:55.063Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0b30516581d828b10ad60"
+  },
+  "item_name": "Others",
+  "date": "2026-11-08",
+  "category": "Entertainment",
+  "comments": "YouTube subscription",
+  "amount": {
+    "$numberDecimal": "195"
+  },
+  "created_at": {
+    "$date": "2026-11-08T17:36:05.980Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0b39316581d828b10ad61"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-08",
+  "category": "Food",
+  "comments": "Chicken 65 briyani",
+  "amount": {
+    "$numberDecimal": "179"
+  },
+  "created_at": {
+    "$date": "2026-11-08T17:38:27.203Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d51b021af38f062e2652"
+  },
+  "item_name": "Others",
+  "date": "2026-11-01",
+  "category": "Loan",
+  "comments": "Kotak bank",
+  "amount": {
+    "$numberDecimal": "2300"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:01:31.489Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d53c021af38f062e2653"
+  },
+  "item_name": "Others",
+  "date": "2026-11-01",
+  "category": "Shopping",
+  "comments": "Flipflop room",
+  "amount": {
+    "$numberDecimal": "595"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:02:04.839Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d578021af38f062e2654"
+  },
+  "item_name": "Others",
+  "date": "2026-11-01",
+  "category": "Shopping",
+  "comments": "Cloths nexus mallmaxx",
+  "amount": {
+    "$numberDecimal": "2295"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:03:04.113Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d59a021af38f062e2655"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-01",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "205"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:03:38.052Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d619021af38f062e2656"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-02",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "169"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:05:45.002Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d641021af38f062e2657"
+  },
+  "item_name": "Others",
+  "date": "2026-11-02",
+  "category": "Loan",
+  "comments": "Loan bujji payed by me",
+  "amount": {
+    "$numberDecimal": "2159"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:06:25.729Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d73b021af38f062e2658"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-04",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "160"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:10:35.161Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d770021af38f062e2659"
+  },
+  "item_name": "Others",
+  "date": "2026-11-09",
+  "category": "Shopping",
+  "comments": "Messo  oil comb",
+  "amount": {
+    "$numberDecimal": "121"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:11:28.061Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d7c8021af38f062e265a"
+  },
+  "item_name": "Others",
+  "date": "2026-11-04",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "100"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:12:56.649Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d873021af38f062e265b"
+  },
+  "item_name": "Others",
+  "date": "2026-11-05",
+  "category": "Travel",
+  "comments": "Rapido atp raghava marriage",
+  "amount": {
+    "$numberDecimal": "35"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:15:47.764Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d8ea021af38f062e265c"
+  },
+  "item_name": "Breakfast",
+  "date": "2026-11-05",
+  "category": "Food",
+  "comments": "Dosa egg",
+  "amount": {
+    "$numberDecimal": "100"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:17:46.839Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d961021af38f062e265d"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "150"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:19:45.086Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d993021af38f062e265e"
+  },
+  "item_name": "Others",
+  "date": "2026-11-05",
+  "category": "Food",
+  "comments": "Na",
+  "amount": {
+    "$numberDecimal": "150"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:20:35.285Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0d9d1021af38f062e265f"
+  },
+  "item_name": "Others",
+  "date": "2026-11-05",
+  "category": "Recharge",
+  "comments": "Airtel dim",
+  "amount": {
+    "$numberDecimal": "300"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:21:37.954Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0da3b021af38f062e2660"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-05",
+  "category": "Food",
+  "comments": "Na 20+ 15 +6",
+  "amount": {
+    "$numberDecimal": "50"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:23:23.027Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af0db8f021af38f062e2661"
+  },
+  "item_name": "Others",
+  "date": "2026-11-03",
+  "category": "Loan",
+  "comments": "Consumer loan last emi finished at current all emis are done",
+  "amount": {
+    "$numberDecimal": "6973"
+  },
+  "created_at": {
+    "$date": "2026-11-08T20:29:03.460Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af15ef4eb6e8e759bbcd66c"
+  },
+  "item_name": "Others",
+  "date": "2026-11-09",
+  "category": "Fuel",
+  "comments": "Petrol full tank",
+  "amount": {
+    "$numberDecimal": "554.35"
+  },
+  "created_at": {
+    "$date": "2026-11-09T05:49:40.889Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af17846d4b2d0d5519e2c8c"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Promogranate",
+  "amount": {
+    "$numberDecimal": "75"
+  },
+  "created_at": {
+    "$date": "2026-11-09T07:37:42.922Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af17a09d4b2d0d5519e2c8d"
+  },
+  "item_name": "Others",
+  "date": "2026-11-09",
+  "category": "Shopping",
+  "comments": "Croma warrenty airfryier",
+  "amount": {
+    "$numberDecimal": "1489"
+  },
+  "created_at": {
+    "$date": "2026-11-09T07:45:13.209Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af17a65d4b2d0d5519e2c8e"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Rice and chicken masala",
+  "amount": {
+    "$numberDecimal": "100"
+  },
+  "created_at": {
+    "$date": "2026-11-09T07:46:45.449Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af17b25d4b2d0d5519e2c8f"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Coriander leaves",
+  "amount": {
+    "$numberDecimal": "10"
+  },
+  "created_at": {
+    "$date": "2026-11-09T07:49:57.541Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af1fee7b112e5bb2c7d6a14"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Waterbottle",
+  "amount": {
+    "$numberDecimal": "20"
+  },
+  "created_at": {
+    "$date": "2026-11-09T17:12:07.934Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af1fefbb112e5bb2c7d6a15"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Water bootle",
+  "amount": {
+    "$numberDecimal": "20"
+  },
+  "created_at": {
+    "$date": "2026-11-09T17:12:27.812Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af2019bb112e5bb2c7d6a16"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Popcorn cinema hall",
+  "amount": {
+    "$numberDecimal": "100"
+  },
+  "created_at": {
+    "$date": "2026-11-09T17:23:39.779Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af201aeb112e5bb2c7d6a17"
+  },
+  "item_name": "snacks",
+  "date": "2026-11-09",
+  "category": "Food",
+  "comments": "Water bottle, cinema hall",
+  "amount": {
+    "$numberDecimal": "20"
+  },
+  "created_at": {
+    "$date": "2026-11-09T17:23:58.604Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af311efc8a2afeb13a84616"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-10",
+  "category": "Food",
+  "comments": "Chicken",
+  "amount": {
+    "$numberDecimal": "350"
+  },
+  "created_at": {
+    "$date": "2026-11-10T12:45:35.069Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af312aac8a2afeb13a84617"
+  },
+  "item_name": "Others",
+  "date": "2026-11-10",
+  "category": "Cleaning",
+  "comments": "Urban company",
+  "amount": {
+    "$numberDecimal": "187"
+  },
+  "created_at": {
+    "$date": "2026-11-10T12:48:42.009Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af34587c5386d97c0bd8a38"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-10",
+  "category": "Food",
+  "comments": "Chapathi with rajama",
+  "amount": {
+    "$numberDecimal": "55"
+  },
+  "created_at": {
+    "$date": "2026-11-10T16:25:43.507Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af3fcc5636faa3d203fe041"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-11",
+  "category": "Food",
+  "comments": "Chicken",
+  "amount": {
+    "$numberDecimal": "130"
+  },
+  "created_at": {
+    "$date": "2026-11-11T05:27:33.545Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af4a0c0250fa1e93de0ae2c"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-11",
+  "category": "Food",
+  "comments": "",
+  "amount": {
+    "$numberDecimal": "88"
+  },
+  "created_at": {
+    "$date": "2026-11-11T17:07:12.519Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af5b77326969fc303124727"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-12",
+  "category": "Food",
+  "comments": "Chicken 65 Biri",
+  "amount": {
+    "$numberDecimal": "283"
+  },
+  "created_at": {
+    "$date": "2026-11-12T12:56:19.705Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af5b79026969fc303124728"
+  },
+  "item_name": "Others",
+  "date": "2026-11-12",
+  "category": "Rent",
+  "comments": "House rent",
+  "amount": {
+    "$numberDecimal": "17856"
+  },
+  "created_at": {
+    "$date": "2026-11-12T12:56:48.577Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af6013e9ca408723d4efbe6"
+  },
+  "item_name": "Others",
+  "date": "2026-11-12",
+  "category": "Gas",
+  "comments": "Gas bill",
+  "amount": {
+    "$numberDecimal": "1140"
+  },
+  "created_at": {
+    "$date": "2026-11-12T18:11:10.592Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af6c505cc6682934ecf4775"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-13",
+  "category": "Food",
+  "comments": "Chicken curry rice",
+  "amount": {
+    "$numberDecimal": "150"
+  },
+  "created_at": {
+    "$date": "2026-11-13T08:06:29.943Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af6c516cc6682934ecf4776"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Tooth Pic",
+  "comments": "",
+  "amount": {
+    "$numberDecimal": "40"
+  },
+  "created_at": {
+    "$date": "2026-11-13T08:06:46.786Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af6cf312690bda36a0618dc"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Doctor",
+  "comments": "Dentist remaining 22000 pending",
+  "amount": {
+    "$numberDecimal": "20000"
+  },
+  "created_at": {
+    "$date": "2026-11-13T08:49:53.533Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af6cf582690bda36a0618dd"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Food",
+  "comments": "Guva fruit",
+  "amount": {
+    "$numberDecimal": "70"
+  },
+  "created_at": {
+    "$date": "2026-11-13T08:50:32.990Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af6d5a89351b38a6a08d06d"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Health",
+  "comments": "Skin and hair",
+  "amount": {
+    "$numberDecimal": "13500"
+  },
+  "created_at": {
+    "$date": "2026-11-13T09:17:28.169Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af72f6acd867947098c0113"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Food",
+  "comments": "Soda",
+  "amount": {
+    "$numberDecimal": "20"
+  },
+  "created_at": {
+    "$date": "2026-11-13T15:40:26.450Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af72f9fcd867947098c0114"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Food",
+  "comments": "Water bottle",
+  "amount": {
+    "$numberDecimal": "15"
+  },
+  "created_at": {
+    "$date": "2026-11-13T15:41:19.078Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af72fe2cd867947098c0115"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-13",
+  "category": "Food",
+  "comments": "Chicken curry and chapathi",
+  "amount": {
+    "$numberDecimal": "140"
+  },
+  "created_at": {
+    "$date": "2026-11-13T15:42:26.115Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af73001cd867947098c0116"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-13",
+  "category": "Food",
+  "comments": "Single biryani",
+  "amount": {
+    "$numberDecimal": "120"
+  },
+  "created_at": {
+    "$date": "2026-11-13T15:42:57.103Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af73c0046580e684255a3b0"
+  },
+  "item_name": "Others",
+  "date": "2026-11-13",
+  "category": "Shopping",
+  "comments": "Pullover max",
+  "amount": {
+    "$numberDecimal": "1009"
+  },
+  "created_at": {
+    "$date": "2026-11-13T16:34:08.711Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af806ed9878c71edf001e91"
+  },
+  "item_name": "Others",
+  "date": "2026-11-14",
+  "category": "Foods",
+  "comments": "Pears",
+  "amount": {
+    "$numberDecimal": "150"
+  },
+  "created_at": {
+    "$date": "2026-11-14T06:59:57.552Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af8070a9878c71edf001e92"
+  },
+  "item_name": "Others",
+  "date": "2026-11-14",
+  "category": "Fruits",
+  "comments": "Grape",
+  "amount": {
+    "$numberDecimal": "140"
+  },
+  "created_at": {
+    "$date": "2026-11-14T07:00:26.292Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af83f5dad417b8e24f9d184"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-14",
+  "category": "Food",
+  "comments": "Chicken",
+  "amount": {
+    "$numberDecimal": "140"
+  },
+  "created_at": {
+    "$date": "2026-11-14T11:00:45.999Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af83f7cad417b8e24f9d185"
+  },
+  "item_name": "Others",
+  "date": "2026-11-14",
+  "category": "Food",
+  "comments": "Keera",
+  "amount": {
+    "$numberDecimal": "60"
+  },
+  "created_at": {
+    "$date": "2026-11-14T11:01:16.753Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af83fa4ad417b8e24f9d186"
+  },
+  "item_name": "Others",
+  "date": "2026-11-14",
+  "category": "Drinks",
+  "comments": "Water bottle",
+  "amount": {
+    "$numberDecimal": "140"
+  },
+  "created_at": {
+    "$date": "2026-11-14T11:01:56.080Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af9312c7b344dc332b0c1be"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Food",
+  "comments": "Vegetables kothemera lemon chillies",
+  "amount": {
+    "$numberDecimal": "75"
+  },
+  "created_at": {
+    "$date": "2026-11-15T04:12:28.878Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af931467b344dc332b0c1bf"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Food",
+  "comments": "Mutton 1.2",
+  "amount": {
+    "$numberDecimal": "1200"
+  },
+  "created_at": {
+    "$date": "2026-11-15T04:12:54.891Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af931897b344dc332b0c1c0"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Food",
+  "comments": "Drumsticks and lollipops",
+  "amount": {
+    "$numberDecimal": "760"
+  },
+  "created_at": {
+    "$date": "2026-11-15T04:14:01.836Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af931967b344dc332b0c1c1"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Food",
+  "comments": "Curd",
+  "amount": {
+    "$numberDecimal": "50"
+  },
+  "created_at": {
+    "$date": "2026-11-15T04:14:14.705Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af931b67b344dc332b0c1c2"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Food",
+  "comments": "Onions and rice",
+  "amount": {
+    "$numberDecimal": "160"
+  },
+  "created_at": {
+    "$date": "2026-11-15T04:14:46.686Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af96e8297e944316e3732dc"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Grocerry",
+  "comments": "Tamrind",
+  "amount": {
+    "$numberDecimal": "50"
+  },
+  "created_at": {
+    "$date": "2026-11-15T08:34:10.411Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af97748849c0a8b97e951e3"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Food",
+  "comments": "Chips",
+  "amount": {
+    "$numberDecimal": "155"
+  },
+  "created_at": {
+    "$date": "2026-11-15T09:11:36.137Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af9c573a326bd072d26d7e1"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Shopping",
+  "comments": "Wrist band for fitbit air",
+  "amount": {
+    "$numberDecimal": "1500"
+  },
+  "created_at": {
+    "$date": "2026-11-15T14:45:07.485Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6af9c58fa326bd072d26d7e2"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Shopping",
+  "comments": "Tshirt",
+  "amount": {
+    "$numberDecimal": "999"
+  },
+  "created_at": {
+    "$date": "2026-11-15T14:45:35.514Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afa6d11b39cf35170f7c2cf"
+  },
+  "item_name": "Others",
+  "date": "2026-11-15",
+  "category": "Eac",
+  "comments": "Scam",
+  "amount": {
+    "$numberDecimal": "8000"
+  },
+  "created_at": {
+    "$date": "2026-11-16T02:40:17.397Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afa6d35b39cf35170f7c2d0"
+  },
+  "item_name": "Others",
+  "date": "2026-11-16",
+  "category": "Food Drink",
+  "comments": "",
+  "amount": {
+    "$numberDecimal": "20"
+  },
+  "created_at": {
+    "$date": "2026-11-16T02:40:53.027Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afc436e18e5752a156e4b55"
+  },
+  "item_name": "Lunch",
+  "date": "2026-11-17",
+  "category": "Food",
+  "comments": "Mandi rice",
+  "amount": {
+    "$numberDecimal": "237"
+  },
+  "created_at": {
+    "$date": "2026-11-17T12:07:10.129Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afd5b3aa5506f18462f710d"
+  },
+  "item_name": "Others",
+  "date": "2026-11-18",
+  "category": "Food",
+  "comments": "Fruits orange and promo",
+  "amount": {
+    "$numberDecimal": "220"
+  },
+  "created_at": {
+    "$date": "2026-11-18T08:00:58.879Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afe5d167f62020f857d4c44"
+  },
+  "item_name": "Others",
+  "date": "2026-11-18",
+  "category": "Foods",
+  "comments": "Fruits oranges for bujji 100/-",
+  "amount": {
+    "$numberDecimal": "100"
+  },
+  "created_at": {
+    "$date": "2026-11-19T02:21:10.647Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afe5d477f62020f857d4c45"
+  },
+  "item_name": "Dinner",
+  "date": "2026-11-18",
+  "category": "Food",
+  "comments": "Chicken",
+  "amount": {
+    "$numberDecimal": "240"
+  },
+  "created_at": {
+    "$date": "2026-11-19T02:21:59.174Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afe5f197f62020f857d4c46"
+  },
+  "item_name": "Others",
+  "date": "2026-11-19",
+  "category": "Maid",
+  "comments": "Sindhu",
+  "amount": {
+    "$numberDecimal": "350"
+  },
+  "created_at": {
+    "$date": "2026-11-19T02:29:45.025Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afeeeb28beb57d8e942608b"
+  },
+  "item_name": "Others",
+  "date": "2026-11-19",
+  "category": "Cleaning",
+  "comments": "Urbancompany",
+  "amount": {
+    "$numberDecimal": "127"
+  },
+  "created_at": {
+    "$date": "2026-11-19T12:42:26.815Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afeef068beb57d8e942608c"
+  },
+  "item_name": "Others",
+  "date": "2026-11-19",
+  "category": "Fuel",
+  "comments": "Petrol",
+  "amount": {
+    "$numberDecimal": "1"
+  },
+  "created_at": {
+    "$date": "2026-11-19T12:43:50.981Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6afeef468beb57d8e942608d"
+  },
+  "item_name": "Others",
+  "date": "2026-11-19",
+  "category": "Grocery",
+  "comments": "Rice rice 2kgs",
+  "amount": {
+    "$numberDecimal": "1"
+  },
+  "created_at": {
+    "$date": "2026-11-19T12:44:54.445Z"
+  }
+}]

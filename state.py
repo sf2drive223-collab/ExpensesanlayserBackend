@@ -1,8 +1,8 @@
 """Validate expense input before writing it to MongoDB."""
 from datetime import date as CalendarDate
 from decimal import Decimal
-from typing import Annotated
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from typing import Annotated, Literal
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 ExpenseAmount = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2, allow_inf_nan=False)]
@@ -36,3 +36,10 @@ class ExpenseFilters(BaseModel):
     category: list[str] = Field(default_factory=list, max_length=100)
     comments: list[str] = Field(default_factory=list, max_length=100)
     amount: list[ExpenseAmount] = Field(default_factory=list, max_length=100)
+
+
+class FoodEntryInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    meal_type: Literal["Lunch", "Dinner", "Snacks", "Junk"]
+    eaten_at: AwareDatetime
+    food: str = Field(min_length=1, max_length=4000)

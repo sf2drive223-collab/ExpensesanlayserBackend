@@ -3,7 +3,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from bson import ObjectId
 from bson.decimal128 import Decimal128
-from state import ExpenseFilters, ExpenseInput, ExpenseUpdate
+from pymongo import ReturnDocument
+from food_calories import CalorieEstimate, estimate_food_calories
+from state import ExpenseFilters, ExpenseInput, ExpenseUpdate, FoodEntryInput
 
 
 def _numeric_amount(value: Decimal128 | Decimal | int | float) -> Decimal | int | float:
@@ -118,3 +120,58 @@ def update_expense(collection, expense_id: ObjectId, expense: ExpenseUpdate) -> 
         changes["amount"] = Decimal128(expense.amount)
     result = collection.update_one({"_id": expense_id}, {"$set": changes})
     return result.matched_count > 0
+
+
+def save_food_entry(collection, entry: FoodEntryInput, estimate: CalorieEstimate | None = None) -> dict:
+    calories = estimate.model_dump() if estimate is not None else {}
+    result = collection.insert_one({
+        "meal_type": entry.meal_type,
+        "eaten_at": entry.eaten_at.astimezone(timezone.utc),
+        "food": entry.food,
+        "created_at": datetime.now(timezone.utc),
+        **calories,
+    })
+    return {"id": str(result.inserted_id), **calories}
+
+
+FOOD_ESTIMATE_PROJECTION = dict.fromkeys(CalorieEstimate.model_fields, 1)
+
+
+def estimate_saved_food_entry(collection, entry_id: ObjectId) -> dict | None:
+    calorie_fields = FOOD_ESTIMATE_PROJECTION
+    query = {"_id": entry_id}
+    entry = collection.find_one(query, {"food": 1, **calorie_fields})
+    if entry is None:
+        return None
+    if calorie_fields.keys() - entry.keys():
+        estimate = estimate_food_calories(entry.get("food") or "")
+        entry = collection.find_one_and_update(
+            {**query, "$or": [{field: {"$exists": False}} for field in calorie_fields]},
+            {"$set": estimate.model_dump()},
+            projection=calorie_fields,
+            return_document=ReturnDocument.AFTER,
+        ) or collection.find_one(query, calorie_fields)
+    if entry is None:
+        return None
+    return {field: entry.get(field) for field in calorie_fields}
+
+
+def list_food_entries(collection) -> list[dict]:
+    projection = {"meal_type": 1, "eaten_at": 1, "food": 1, **FOOD_ESTIMATE_PROJECTION}
+    entries = []
+    for document in collection.find({}, projection).sort([("eaten_at", -1), ("_id", -1)]):
+        eaten_at = document.get("eaten_at")
+        if isinstance(eaten_at, datetime):
+            if eaten_at.tzinfo is None:
+                eaten_at = eaten_at.replace(tzinfo=timezone.utc)
+            eaten_at = eaten_at.isoformat()
+        entries.append({
+            "id": str(document["_id"]),
+            "meal_type": document.get("meal_type") or "",
+            "eaten_at": eaten_at,
+            "food": document.get("food") or "",
+            "approximate_total_calories": document.get("approximate_total_calories"),
+            "calorie_estimate_notes": document.get("calorie_estimate_notes"),
+            **{field: document[field] for field in FOOD_ESTIMATE_PROJECTION if field in document},
+        })
+    return entries

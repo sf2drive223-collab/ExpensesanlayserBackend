@@ -8,6 +8,8 @@ DATABASE_NAME=expense_analyser
 EXPENSES_COLLECTION=expenses
 ```
 
+Set `foodanalysis_collection=FoodAnalysis` in `ExpensesanlayserBackend/.env` to choose the food collection in the same database. A hosting environment can override it with `foodanalysis_collection`. The default is `FoodAnalysis`.
+
 Do not prefix MongoDB settings with `EXPO_PUBLIC_`; the mobile app only calls the Python API.
 
 From this backend folder, in PowerShell:

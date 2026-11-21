@@ -1,7 +1,8 @@
 import unittest
+from datetime import datetime, timezone
 from decimal import Decimal
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from bson import ObjectId
 from bson.decimal128 import Decimal128
@@ -9,14 +10,83 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from pymongo.errors import AutoReconnect
 
-from main import add_expense, edit_expense, get_expenses
-from state import ExpenseFilters, ExpenseInput, ExpenseUpdate
-from tools import list_expenses
+from food_calories import CalorieEstimate, CalorieEstimateUnavailable
+from main import add_expense, add_food_entry, edit_expense, estimate_food_entry_calories, get_expenses, get_food_entries
+from state import ExpenseFilters, ExpenseInput, ExpenseUpdate, FoodEntryInput
+from tools import FOOD_ESTIMATE_PROJECTION, list_expenses
 
 
 class ExpenseTests(unittest.TestCase):
     def payload(self, **changes):
         return {"item_name": " Lunch ", "date": "2026-11-07", "category": " Food ", "amount": "123.45", **changes}
+
+    def test_food_entry_uses_food_collection_and_preserves_multiline_description(self):
+        food_collection, expense_collection = Mock(), Mock()
+        food_collection.insert_one.return_value.inserted_id = ObjectId()
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(
+            food_analysis=food_collection, expenses=expense_collection,
+        )))
+        entry = FoodEntryInput(meal_type="Junk", eaten_at="2026-11-19T18:30:00+05:30", food=" Pizza\nChips ")
+        estimate = CalorieEstimate(approximate_total_calories=600, estimated_protein_g=12, estimated_carbohydrates_g=75,
+                                   estimated_fat_g=28, calorie_estimate_notes="Assumes one serving of each.")
+        with patch("main.estimate_food_calories", return_value=estimate) as predict:
+            response = add_food_entry(entry, request)
+        predict.assert_called_once_with("Pizza\nChips")
+        self.assertEqual(response["id"], str(food_collection.insert_one.return_value.inserted_id))
+        self.assertEqual(response["approximate_total_calories"], 600)
+        document = food_collection.insert_one.call_args.args[0]
+        self.assertEqual(document["meal_type"], "Junk")
+        self.assertEqual(document["food"], "Pizza\nChips")
+        self.assertEqual(document["eaten_at"], datetime(2026, 11, 19, 13, tzinfo=timezone.utc))
+        self.assertEqual(document["approximate_total_calories"], 600)
+        self.assertEqual(document["estimated_protein_g"], 12)
+        self.assertEqual(document["estimated_carbohydrates_g"], 75)
+        self.assertEqual(document["estimated_fat_g"], 28)
+        expense_collection.insert_one.assert_not_called()
+
+    def test_food_entry_rejects_missing_food_invalid_meals_and_naive_times(self):
+        valid = {"meal_type": "Lunch", "eaten_at": "2026-11-19T13:00:00Z", "food": "Rice"}
+        for changes in [{"food": " "}, {"meal_type": "Other"}, {"eaten_at": "2026-11-19T18:30:00"}]:
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                FoodEntryInput(**{**valid, **changes})
+
+    def test_list_food_entries_maps_saved_food_and_marks_bson_dates_as_utc(self):
+        collection = Mock()
+        first, second = ObjectId(), ObjectId()
+        cursor = collection.find.return_value
+        cursor.sort.return_value = [
+            {"_id": first, "meal_type": "Dinner", "eaten_at": datetime(2026, 11, 19, 13), "food": "Rice\nDal", "approximate_total_calories": 350, "calorie_estimate_notes": "One serving.", "estimated_protein_g": 15},
+            {"_id": second, "meal_type": "Lunch", "eaten_at": datetime(2026, 11, 18, 7, tzinfo=timezone.utc), "food": "Soup"},
+        ]
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(food_analysis=collection)))
+        self.assertEqual(get_food_entries(request), [
+            {"id": str(first), "meal_type": "Dinner", "eaten_at": "2026-11-19T13:00:00+00:00", "food": "Rice\nDal", "approximate_total_calories": 350, "calorie_estimate_notes": "One serving.", "estimated_protein_g": 15},
+            {"id": str(second), "meal_type": "Lunch", "eaten_at": "2026-11-18T07:00:00+00:00", "food": "Soup", "approximate_total_calories": None, "calorie_estimate_notes": None},
+        ])
+        collection.find.assert_called_once_with({}, {"meal_type": 1, "eaten_at": 1, "food": 1, **FOOD_ESTIMATE_PROJECTION})
+        cursor.sort.assert_called_once_with([("eaten_at", -1), ("_id", -1)])
+
+    def test_food_save_survives_provider_failure_and_existing_entries_can_be_estimated(self):
+        collection = Mock()
+        entry_id = ObjectId()
+        collection.insert_one.return_value.inserted_id = entry_id
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(food_analysis=collection)))
+        entry = FoodEntryInput(meal_type="Lunch", eaten_at="2026-11-19T13:00:00Z", food="Rice")
+        with patch("main.estimate_food_calories", side_effect=CalorieEstimateUnavailable("Unavailable")):
+            self.assertEqual(add_food_entry(entry, request), {"id": str(entry_id)})
+        self.assertNotIn("approximate_total_calories", collection.insert_one.call_args.args[0])
+
+        estimate = CalorieEstimate(approximate_total_calories=200, estimated_protein_g=4, estimated_carbohydrates_g=45,
+                                   estimated_fat_g=0, calorie_estimate_notes="One cup cooked rice.")
+        collection.find_one.return_value = {"food": "Rice", "approximate_total_calories": 210, "calorie_estimate_notes": "Cooked rice."}
+        collection.find_one_and_update.return_value = estimate.model_dump()
+        with patch("tools.estimate_food_calories", return_value=estimate) as predict:
+            self.assertEqual(estimate_food_entry_calories(str(entry_id), request), estimate.model_dump())
+            collection.find_one.return_value = estimate.model_dump()
+            self.assertEqual(estimate_food_entry_calories(str(entry_id), request), estimate.model_dump())
+        predict.assert_called_once_with("Rice")
+        self.assertIn({"estimated_protein_g": {"$exists": False}}, collection.find_one_and_update.call_args.args[0]["$or"])
+        self.assertEqual(collection.find_one_and_update.call_args.args[1], {"$set": estimate.model_dump()})
 
     def test_save_preserves_exact_amount_and_local_date(self):
         collection = Mock()
