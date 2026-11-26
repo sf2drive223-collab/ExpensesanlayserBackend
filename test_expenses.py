@@ -1,8 +1,10 @@
+import csv
 import unittest
 from datetime import datetime, timezone
 from decimal import Decimal
+from io import StringIO
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from bson import ObjectId
 from bson.decimal128 import Decimal128
@@ -11,7 +13,7 @@ from pydantic import ValidationError
 from pymongo.errors import AutoReconnect
 
 from food_calories import CalorieEstimate, CalorieEstimateUnavailable
-from main import add_expense, add_food_entry, edit_expense, estimate_food_entry_calories, get_expenses, get_food_entries
+from main import add_expense, add_food_entry, download_expenses, edit_expense, estimate_food_entry_calories, get_expenses, get_food_entries
 from state import ExpenseFilters, ExpenseInput, ExpenseUpdate, FoodEntryInput
 from tools import FOOD_ESTIMATE_PROJECTION, list_expenses
 
@@ -135,7 +137,9 @@ class ExpenseTests(unittest.TestCase):
         for payload, fields in [
             ({"date": "2024-02-29"}, {"date": "2024-02-29"}),
             ({"amount": "15.40"}, {"amount": Decimal128("15.40")}),
+            ({"category": "  Essential Expenses  "}, {"category": "Essential Expenses"}),
             ({"date": "2026-12-01", "amount": "0.10"}, {"date": "2026-12-01", "amount": Decimal128("0.10")}),
+            ({"amount": "0.10", "category": "Food"}, {"amount": Decimal128("0.10"), "category": "Food"}),
         ]:
             with self.subTest(payload=payload):
                 collection = Mock()
@@ -145,7 +149,12 @@ class ExpenseTests(unittest.TestCase):
                 collection.update_one.assert_called_once_with({"_id": expense_id}, {"$set": fields})
 
     def test_edit_rejects_invalid_updates(self):
-        for payload in [{}, {"date": None}, {"date": "2026-02-29"}, {"amount": "0"}, {"amount": "1.234"}, {"amount": "Infinity"}, {"amount": "1", "comments": "unsupported"}]:
+        for payload in [
+            {}, {"date": None}, {"date": "2026-02-29"},
+            {"amount": "0"}, {"amount": "1.234"}, {"amount": "Infinity"},
+            {"category": None}, {"category": "   "}, {"category": "a" * 81},
+            {"amount": "1", "comments": "unsupported"},
+        ]:
             with self.subTest(payload=payload), self.assertRaises(ValidationError):
                 ExpenseUpdate(**payload)
 
@@ -253,19 +262,32 @@ class ExpenseTests(unittest.TestCase):
         self.assertEqual(query["comments"], {"$in": ["", None]})
         self.assertEqual(query["amount"]["$in"][0].to_decimal(), Decimal("123.45"))
         self.assertEqual(facet["summary"][0], facet["items"][0])
-        self.assertEqual(facet["options"][0], {"$match": {"date": {"$gte": "2026-11-01", "$lt": "2026-12-01"}}})
+        for field in ("item_name", "date", "category", "comments", "amount"):
+            with self.subTest(field=field):
+                expected = {key: value for key, value in query.items() if key != field}
+                if field == "date":
+                    expected["date"] = {"$gte": "2026-11-01", "$lt": "2026-12-01"}
+                self.assertEqual(facet[f"options_{field}"][0], {"$match": expected})
 
-    def test_filter_options_cover_entire_month_and_format_amounts(self):
+    def test_filter_options_cover_all_matching_pages_and_format_amounts(self):
         collection = Mock()
-        collection.aggregate.return_value = [{"items": [], "summary": [], "years": [], "options": [{
-            "item_name": ["snacks", "Lunch"], "date": ["2026-11-08"], "category": ["Food"], "comments": ["", "Work"], "amount": [Decimal128("100"), Decimal128("2.5")],
-        }]}]
-        page = list_expenses(collection, limit=1, offset=50, year=2026, month=11)
+        collection.aggregate.return_value = [{
+            "items": [], "summary": [], "years": [],
+            "options_item_name": [{"values": ["snacks", "Lunch"]}],
+            "options_date": [{"values": ["2026-11-08"]}],
+            "options_category": [{"values": ["Food"]}],
+            "options_comments": [{"values": ["", "Work"]}],
+            "options_amount": [{"values": [Decimal128("100"), Decimal128("2.5")]}],
+        }]
+        filters = ExpenseFilters(category=["Food"])
+        page = list_expenses(collection, limit=1, offset=50, year=2026, month=11, column_filters=filters)
         self.assertEqual(page["filter_options"]["amount"], ["2.50", "100.00"])
         self.assertEqual(page["filter_options"]["item_name"], ["Lunch", "snacks"])
         self.assertEqual(page["filter_options"]["comments"], ["", "Work"])
-        stages = collection.aggregate.call_args.args[0][0]["$facet"]["options"]
-        self.assertFalse(any("$limit" in stage or "$skip" in stage for stage in stages))
+        facet = collection.aggregate.call_args.args[0][0]["$facet"]
+        for name, stages in facet.items():
+            if name.startswith("options_"):
+                self.assertFalse(any("$limit" in stage or "$skip" in stage for stage in stages))
 
     def test_invalid_filter_values_are_rejected(self):
         for payload in [{"date": ["2026-02-30"]}, {"amount": ["NaN"]}, {"amount": ["1.234"]}, {"other": ["bad"]}]:
@@ -274,6 +296,32 @@ class ExpenseTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as error:
             get_expenses(SimpleNamespace(), limit=50, offset=0, filters='{"amount":["bad"]}')
         self.assertEqual(error.exception.status_code, 422)
+
+    def test_csv_download_uses_column_filters_and_escapes_text(self):
+        collection = Mock()
+        cursor = MagicMock()
+        collection.find.return_value = cursor
+        cursor.sort.return_value = cursor
+        note = 'Café, "takeaway"\nSecond line'
+        cursor.__enter__.return_value = [
+            {"item_name": "Lunch", "date": "2026-11-08", "category": "Food", "comments": note, "amount": Decimal128("15.4")},
+            {"item_name": "@Shop", "date": "2026-11-07", "category": "Food", "amount": 25},
+        ]
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(expenses=collection)))
+        response = download_expenses(request, year=2026, month=11, filters='{"category":["Food"]}')
+        self.assertEqual(response.headers["content-type"], "text/csv; charset=utf-8")
+        self.assertEqual(response.headers["content-disposition"], 'attachment; filename="expenses-2026-11.csv"')
+        rows = list(csv.reader(StringIO(response.body.decode("utf-8-sig"), newline="")))
+        self.assertEqual(rows, [
+            ["Itemname", "Date", "Category", "comments", "Amount"],
+            ["Lunch", "2026-11-08", "Food", note, "15.40"],
+            ["'@Shop", "2026-11-07", "Food", "", "25.00"],
+        ])
+        self.assertEqual(collection.find.call_args.args[0], {
+            "date": {"$gte": "2026-11-01", "$lt": "2026-12-01"},
+            "category": {"$in": ["Food"]},
+        })
+        cursor.sort.assert_called_once_with([("date", -1), ("created_at", -1), ("_id", -1)])
 
 
 if __name__ == "__main__":

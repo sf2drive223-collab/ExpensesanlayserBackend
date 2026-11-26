@@ -6,14 +6,14 @@ from pathlib import Path
 from typing import Annotated
 from bson import ObjectId
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request, status
+from fastapi import FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from pydantic import ValidationError
 from food_calories import CalorieEstimateUnavailable, estimate_food_calories
 from state import ExpenseFilters, ExpenseInput, ExpenseUpdate, FoodEntryInput
-from tools import estimate_saved_food_entry, list_expenses, list_food_entries, save_expense, save_food_entry, update_expense
+from tools import estimate_saved_food_entry, export_expenses_csv, list_expenses, list_food_entries, save_expense, save_food_entry, update_expense
 
 BACKEND_ENV_PATH = Path(__file__).resolve().with_name(".env")
 ENV_PATH = BACKEND_ENV_PATH.parent.parent / "Expensesanlayser" / ".env"
@@ -107,6 +107,13 @@ def add_expense(expense: ExpenseInput, request: Request):
         raise HTTPException(status_code=503, detail="Could not confirm the expense was saved. Check the database before trying again.") from None
 
 
+def _parse_expense_filters(filters: str | None) -> ExpenseFilters:
+    try:
+        return ExpenseFilters.model_validate_json(filters) if filters else ExpenseFilters()
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="Invalid column filters.") from None
+
+
 @app.get("/expenses")
 def get_expenses(
     request: Request,
@@ -118,15 +125,31 @@ def get_expenses(
 ):
     if month is not None and year is None:
         raise HTTPException(status_code=422, detail="Select a year with the month.")
-    try:
-        column_filters = ExpenseFilters.model_validate_json(filters) if filters else ExpenseFilters()
-    except ValidationError:
-        raise HTTPException(status_code=422, detail="Invalid column filters.") from None
+    column_filters = _parse_expense_filters(filters)
     try:
         return list_expenses(request.app.state.expenses, limit=limit, offset=offset, year=year, month=month, column_filters=column_filters)
     except PyMongoError:
         logger.error("MongoDB expense read failed.")
         raise HTTPException(status_code=503, detail="Could not load expenses. Please try again.") from None
+
+
+@app.get("/expenses/export.csv", response_class=Response, responses={200: {"content": {"text/csv": {}}}})
+def download_expenses(
+    request: Request,
+    year: Annotated[int, Query(ge=1, le=9998)],
+    month: Annotated[int, Query(ge=1, le=12)],
+    filters: Annotated[str | None, Query(max_length=100000)] = None,
+) -> Response:
+    column_filters = _parse_expense_filters(filters)
+    try:
+        content = export_expenses_csv(request.app.state.expenses, year, month, column_filters)
+    except PyMongoError:
+        logger.error("MongoDB expense export failed.")
+        raise HTTPException(status_code=503, detail="Could not export expenses. Please try again.") from None
+    return Response(content, media_type="text/csv", headers={
+        "Content-Disposition": f'attachment; filename="expenses-{year:04d}-{month:02d}.csv"',
+        "Cache-Control": "private, no-store",
+    })
 
 
 @app.patch("/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)

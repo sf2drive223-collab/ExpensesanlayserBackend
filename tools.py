@@ -1,6 +1,8 @@
 """Core expense persistence logic."""
+import csv
 from datetime import datetime, timezone
 from decimal import Decimal
+from io import StringIO
 from bson import ObjectId
 from bson.decimal128 import Decimal128
 from pymongo import ReturnDocument
@@ -8,13 +10,16 @@ from food_calories import CalorieEstimate, estimate_food_calories
 from state import ExpenseFilters, ExpenseInput, ExpenseUpdate, FoodEntryInput
 
 
+EXPENSE_FIELDS = ("item_name", "date", "category", "comments", "amount")
+EXPENSE_SORT = {"date": -1, "created_at": -1, "_id": -1}
+
+
 def _numeric_amount(value: Decimal128 | Decimal | int | float) -> Decimal | int | float:
     return value.to_decimal() if isinstance(value, Decimal128) else value
 
 
-def list_expenses(collection, limit: int = 50, offset: int = 0,
-                  year: int | None = None, month: int | None = None,
-                  column_filters: ExpenseFilters | None = None) -> dict:
+def _expense_queries(year: int | None, month: int | None,
+                     column_filters: ExpenseFilters | None) -> tuple[dict, dict]:
     period_query = {}
     if month is not None and year is None:
         raise ValueError("Select a year with the month.")
@@ -39,30 +44,37 @@ def list_expenses(collection, limit: int = 50, offset: int = 0,
         }
     if filters.amount:
         query["amount"] = {"$in": [Decimal128(value) for value in filters.amount]}
+    return period_query, query
 
-    # One query returns a page and a total over ALL matching records.
+
+def list_expenses(collection, limit: int = 50, offset: int = 0,
+                  year: int | None = None, month: int | None = None,
+                  column_filters: ExpenseFilters | None = None) -> dict:
+    period_query, query = _expense_queries(year, month, column_filters)
+    option_facets = {}
+    for field in EXPENSE_FIELDS:
+        # Exclude this column's selection so users can add values to it.
+        # The date range still applies when building date options.
+        option_query = {**period_query, **{key: value for key, value in query.items() if key != field}}
+        option_value = {"$ifNull": ["$comments", ""]} if field == "comments" else f"${field}"
+        option_facets[f"options_{field}"] = [
+            {"$match": option_query},
+            {"$group": {"_id": None, "values": {"$addToSet": option_value}}},
+        ]
+
+    # One aggregation returns the page, totals, and filter options across all pages.
     result = next(iter(collection.aggregate([{"$facet": {
         "items": [
             {"$match": query},
-            {"$sort": {"date": -1, "created_at": -1, "_id": -1}},
+            {"$sort": EXPENSE_SORT},
             {"$skip": offset}, {"$limit": limit + 1},
-            {"$project": {"item_name": 1, "date": 1, "category": 1, "comments": 1, "amount": 1}},
+            {"$project": dict.fromkeys(EXPENSE_FIELDS, 1)},
         ],
         "summary": [
             {"$match": query},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         ],
-        "options": [
-            {"$match": period_query},
-            {"$group": {
-                "_id": None,
-                "item_name": {"$addToSet": "$item_name"},
-                "date": {"$addToSet": "$date"},
-                "category": {"$addToSet": "$category"},
-                "comments": {"$addToSet": {"$ifNull": ["$comments", ""]}},
-                "amount": {"$addToSet": "$amount"},
-            }},
-        ],
+        **option_facets,
         "years": [
             {"$match": {"date": {"$regex": r"^\d{4}-\d{2}-\d{2}$"}}},
             {"$group": {"_id": {"$substrBytes": ["$date", 0, 4]}}},
@@ -82,13 +94,15 @@ def list_expenses(collection, limit: int = 50, offset: int = 0,
         for document in documents[:limit]
     ]
     summary = result["summary"][0] if result["summary"] else {"total": 0, "count": 0}
-    options = result.get("options", [])
-    raw_options = options[0] if options else {}
-    filter_options = {
-        field: sorted(raw_options.get(field, []), key=str.casefold)
-        for field in ("item_name", "date", "category", "comments")
+    raw_options = {
+        field: next(iter(result.get(f"options_{field}", [])), {}).get("values", [])
+        for field in EXPENSE_FIELDS
     }
-    amounts = {_numeric_amount(value) for value in raw_options.get("amount", [])}
+    filter_options = {
+        field: sorted(raw_options[field], key=str.casefold)
+        for field in EXPENSE_FIELDS if field != "amount"
+    }
+    amounts = {_numeric_amount(value) for value in raw_options["amount"]}
     filter_options["amount"] = [format(value, ".2f") for value in sorted(amounts)]
     return {
         "items": items, "has_more": len(documents) > limit,
@@ -97,6 +111,29 @@ def list_expenses(collection, limit: int = 50, offset: int = 0,
         "available_years": [int(entry["_id"]) for entry in result["years"]],
         "filter_options": filter_options,
     }
+
+
+def _csv_text(value: str) -> str:
+    # Keep user-entered text from being evaluated as a spreadsheet formula.
+    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+
+
+def export_expenses_csv(collection, year: int, month: int,
+                        column_filters: ExpenseFilters) -> bytes:
+    _, query = _expense_queries(year, month, column_filters)
+    output = StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(("Itemname", "Date", "Category", "comments", "Amount"))
+    with collection.find(query, dict.fromkeys(EXPENSE_FIELDS, 1)).sort(list(EXPENSE_SORT.items())) as documents:
+        for document in documents:
+            writer.writerow((
+                _csv_text(document["item_name"]),
+                document["date"],
+                _csv_text(document["category"]),
+                _csv_text(document.get("comments") or ""),
+                format(_numeric_amount(document["amount"]), ".2f"),
+            ))
+    return output.getvalue().encode("utf-8-sig")
 
 
 def save_expense(collection, expense: ExpenseInput) -> dict:
@@ -118,6 +155,8 @@ def update_expense(collection, expense_id: ObjectId, expense: ExpenseUpdate) -> 
         changes["date"] = expense.date.isoformat()
     if expense.amount is not None:
         changes["amount"] = Decimal128(expense.amount)
+    if expense.category is not None:
+        changes["category"] = expense.category
     result = collection.update_one({"_id": expense_id}, {"$set": changes})
     return result.matched_count > 0
 

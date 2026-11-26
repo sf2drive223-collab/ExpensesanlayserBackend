@@ -37,12 +37,15 @@ This API is intended for local development. Add authentication before exposing i
 
 ## Hosting configuration
 
-Deploy only `IOS/ExpensesanlayserBackend`. Set these secrets in the host's environment settings; the local frontend `.env` is not included in deployment:
+Deploy only `IOS/ExpensesanlayserBackend`. Set these values in the host's environment settings. Local `.env` files are not included in deployment:
 
 - `MONGODB_URI`: your MongoDB connection string
 - `DATABASE_NAME`: your database name
 - `EXPENSES_COLLECTION`: your expenses collection
 - `CORS_ORIGINS`: comma-separated frontend origins if serving the app on the web
+- `NVIDIA_API_KEY`: server-side key for Food Analyser nutrition estimates
+- `NVIDIA_MODEL`: NVIDIA chat model used for nutrition estimates
+- `NVIDIA_INVOKE_URL`: NVIDIA HTTPS chat completions endpoint
 
 Build command: `pip install -r requirements.txt`
 
@@ -67,7 +70,7 @@ Create a Python Web Service connected to your Git repository. Use:
 
 Root Directory must point to this backend folder **relative to the Git repository root**: `IOS/ExpensesanlayserBackend` if the repository contains the whole `APPs` workspace, `ExpensesanlayserBackend` if it contains `IOS`, or leave it empty for a backend-only repository.
 
-Add the three MongoDB environment variables above through Render's Environment settings. Never upload the local `.env`. Native mobile requests do not require a CORS origin; for a web frontend, set `CORS_ORIGINS` to its exact HTTPS origin.
+Add the MongoDB and NVIDIA settings above in Render's Environment page. If food entries load but nutrition estimates return HTTP 503, check Render's Logs for `Food calorie estimate unavailable` to distinguish missing settings from a provider error. Save and deploy after changing the settings. Never upload the local `.env`. Native mobile requests do not require a CORS origin; for a web frontend, set `CORS_ORIGINS` to its exact HTTPS origin.
 
 Once deployed, open `https://YOUR-SERVICE.onrender.com/health` and confirm `{"status":"ok"}`. Then update the frontend `EXPO_PUBLIC_API_URL` to `https://YOUR-SERVICE.onrender.com` and fully reload the app. Keep MongoDB settings private and unchanged.
 
@@ -85,4 +88,4 @@ Test locally first: run the backend with `--reload`, point `EXPO_PUBLIC_API_URL`
 
 Each table header opens a searchable list of values for that column. Select multiple values and press Apply; columns combine with AND, while values within one column combine with OR. No selection leaves the column unrestricted. Active buttons are highlighted. Filters reset when the year or month changes.
 
-The API accepts `filters` as a URL-encoded JSON object with optional `item_name`, `date`, `category`, `comments`, and `amount` arrays. Dates use `YYYY-MM-DD`; amounts use decimal strings. For example: `{"item_name":["Lunch","Dinner"],"category":["Food"]}`. The response includes `filter_options` covering all records in the selected period, independently of pagination and active column filters. Totals and counts reflect the combined filters across all pages. Blank comments also match older records without a comments field.
+The API accepts `filters` as a URL-encoded JSON object with optional `item_name`, `date`, `category`, `comments`, and `amount` arrays. Dates use `YYYY-MM-DD`; amounts use decimal strings. For example: `{"item_name":["Lunch","Dinner"],"category":["Food"]}`. Each column's `filter_options` reflect filters applied to the other columns across all pages in the selected period. This lets you add more values to an active column filter. Totals and counts reflect the combined filters across all pages. Blank comments also match older records without a comments field.
